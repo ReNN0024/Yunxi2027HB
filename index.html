@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>云曦 · 生辰调香</title>
 <style>
   :root{
@@ -15,13 +15,17 @@
     --chip:#f1e9fb;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+  html{position:fixed;inset:0;width:100%;height:100%}
   body{
+    position:fixed;inset:0;width:100%;height:100%;
     font-family:"Nunito","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
     color:var(--ink);
     background:#efe7fa;
     display:flex;align-items:center;justify-content:center;
     overflow:hidden;
+    overscroll-behavior:none;
+    touch-action:manipulation;
     user-select:none;
   }
   .serif{font-family:"ZCOOL XiaoWei","Noto Serif CJK SC",serif}
@@ -47,8 +51,9 @@
     body{background:linear-gradient(180deg,#f4eefc,#e6d9f6)}
     /* Keep the 390×844 design and scale it to the visible phone area,
        so the bottom panel does not cover the side props. */
+    /* zoom scales layout size too, unlike transform, so the page cannot be panned */
     .stage{width:390px;height:844px;flex:none;
-      transform:scale(var(--fit,1));transform-origin:center center}
+      zoom:var(--fit,1)}
   }
 
   /* background decor */
@@ -94,6 +99,8 @@
   .scroll-wrap{position:relative}
   .scroll-box{
     height:366px;overflow-y:auto;overflow-x:hidden;
+    overscroll-behavior:contain;
+    touch-action:pan-y;
     border-radius:24px;
     background:rgba(255,255,255,.46);
     border:1.5px solid rgba(255,255,255,.9);
@@ -1165,6 +1172,22 @@
   window.addEventListener('mousemove', e=>pointerToNorm(e.clientX, e.clientY));
   window.addEventListener('touchstart', e=>{ const t=e.touches[0]; if(t) pointerToNorm(t.clientX,t.clientY); }, {passive:true});
   window.addEventListener('touchmove', e=>{ const t=e.touches[0]; if(t) pointerToNorm(t.clientX,t.clientY); }, {passive:true});
+
+  /* Stop the phone page itself from being dragged or pinch-zoomed.
+     Shelf scrolling and the ratio sliders still receive their own touches. */
+  document.addEventListener('touchmove', e=>{
+    if(e.touches.length > 1){ e.preventDefault(); return; }
+    if(e.target.closest && e.target.closest('.scroll-box, input[type=range], .pct-in')) return;
+    e.preventDefault();
+  }, {passive:false});
+  document.addEventListener('gesturestart', e=>e.preventDefault());
+  function lockPageScroll(){
+    if(window.scrollX || window.scrollY) window.scrollTo(0, 0);
+    const vv = window.visualViewport;
+    if(vv && (vv.offsetLeft || vv.offsetTop)) window.scrollTo(0, 0);
+  }
+  window.addEventListener('scroll', lockPageScroll, {passive:true});
+  document.addEventListener('focusin', ()=>setTimeout(lockPageScroll, 0));
 
   function loop(){
     cur.x += (target.x - cur.x) * 0.12;
