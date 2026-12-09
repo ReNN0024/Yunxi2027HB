@@ -45,7 +45,10 @@
   }
   @media (max-width:479px){
     body{background:linear-gradient(180deg,#f4eefc,#e6d9f6)}
-    .stage{width:100vw;height:100vh;height:100dvh}
+    /* Keep the 390×844 design and scale it to the visible phone area,
+       so the bottom panel does not cover the side props. */
+    .stage{width:390px;height:844px;flex:none;
+      transform:scale(var(--fit,1));transform-origin:center center}
   }
 
   /* background decor */
@@ -745,11 +748,28 @@
 (function(){
   const stage = document.getElementById('stage');
   function fitStage(){
-    if(window.innerWidth < 480){ stage.style.removeProperty('--fit'); return; }
-    const k = Math.min(1, (window.innerHeight - 36) / 860, (window.innerWidth - 36) / 406);
-    stage.style.setProperty('--fit', k.toFixed(3));
+    const vv = window.visualViewport;
+    const vw = vv ? vv.width : window.innerWidth;
+    const vh = vv ? vv.height : window.innerHeight;
+    let k;
+    if(vw < 480){
+      // Scale the 844px-tall design to the visible height, then widen the
+      // stage so the scaled result still fills the phone width.
+      k = Math.min(vw / 390, vh / 844);
+      stage.style.width = (vw / k).toFixed(2) + 'px';
+      stage.style.height = (vh / k).toFixed(2) + 'px';
+    }else{
+      k = Math.min(1, (vh - 36) / 860, (vw - 36) / 406);
+      stage.style.width = '';
+      stage.style.height = '';
+    }
+    stage.style.setProperty('--fit', k.toFixed(4));
   }
-  window.addEventListener('resize', fitStage); fitStage();
+  window.addEventListener('resize', fitStage);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', fitStage);
+  }
+  fitStage();
 
   /* ---------------- data ---------------- */
   const DATA = {
