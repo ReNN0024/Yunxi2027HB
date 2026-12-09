@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>云曦 · 生辰调香</title>
+<style>
+  :root{
+    --ink:#6a55a0;
+    --ink-soft:#9583c2;
+    --card:#ffffff;
+    --line:#e3d7f6;
+    --accent:#a98be0;
+    --accent-deep:#8b6bcc;
+    --chip:#f1e9fb;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Nunito","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    background:#efe7fa;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+    user-select:none;
+  }
+  .serif{font-family:"ZCOOL XiaoWei","Noto Serif CJK SC",serif}
+
+  /* ---------- phone frame ---------- */
+  .stage{
+    position:relative;
+    width:390px;height:844px;
+    overflow:hidden;
+    background:
+      radial-gradient(120% 60% at 50% 0%, #fbf8ff 0%, rgba(251,248,255,0) 60%),
+      linear-gradient(180deg,#f4eefc 0%, #ece2f9 55%, #e6d9f6 100%);
+  }
+  @media (min-width:480px){
+    body{background:
+      radial-gradient(60% 50% at 15% 20%, #f8f3ff 0%, rgba(248,243,255,0) 70%),
+      radial-gradient(60% 50% at 85% 80%, #e4d6f7 0%, rgba(228,214,247,0) 70%),
+      linear-gradient(160deg,#efe7fa,#e7dcf7);}
+    .stage{border-radius:36px;box-shadow:0 30px 80px rgba(120,90,170,.22),0 0 0 8px #fff;
+      transform:scale(var(--fit,1));transform-origin:center center;flex:none}
+  }
+  @media (max-width:479px){
+    body{background:linear-gradient(180deg,#f4eefc,#e6d9f6)}
+    .stage{width:100vw;height:100vh;height:100dvh}
+  }
+
+  /* background decor */
+  .bg{position:absolute;inset:0;pointer-events:none;z-index:0}
+  .bg .moon{position:absolute;left:50%;top:118px;width:250px;height:250px;transform:translateX(-50%);
+    border-radius:50%;background:radial-gradient(circle,#fff 0%,rgba(255,255,255,.75) 45%,rgba(255,255,255,0) 72%)}
+  .petal{position:absolute;opacity:.55;animation:fall 14s linear infinite}
+  @keyframes fall{
+    0%{transform:translateY(-30px) rotate(0deg)}
+    100%{transform:translateY(900px) rotate(360deg)}
+  }
+
+  /* ---------- header ---------- */
+  .top{position:absolute;top:0;left:0;right:0;z-index:5;padding:18px 18px 0}
+  .title-row{display:flex;align-items:center;justify-content:space-between}
+  .title{display:flex;flex-direction:column;line-height:1.05}
+  .title .t1{font-size:26px;letter-spacing:2px;color:#6e57a6}
+  .title .t2{font-size:12px;color:var(--ink-soft);margin-top:5px;letter-spacing:.5px;font-weight:600}
+  .day{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+  .day .pill{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;color:#7b64b3;box-shadow:0 3px 8px rgba(140,110,190,.10)}
+  .day .prog{width:92px;height:6px;border-radius:999px;background:#e6dbf7;overflow:hidden}
+  .day .prog i{display:block;height:100%;width:46%;border-radius:999px;background:linear-gradient(90deg,#cdb6f0,#a98be0)}
+
+  /* mode toggle */
+  .mode{margin:14px auto 0;width:236px;height:42px;border-radius:999px;background:#fff;border:1.5px solid var(--line);
+    position:relative;display:flex;padding:4px;box-shadow:0 4px 12px rgba(140,110,190,.10)}
+  .mode .thumb{position:absolute;top:4px;left:4px;width:calc(50% - 4px);height:34px;border-radius:999px;
+    background:linear-gradient(135deg,#c3a8ef,#a184dc);transition:transform .35s cubic-bezier(.5,1.6,.5,1);
+    box-shadow:0 3px 8px rgba(140,105,200,.35)}
+  .stage[data-mode="west"] .mode .thumb{transform:translateX(100%)}
+  .mode button{flex:1;border:0;background:none;position:relative;z-index:1;font:inherit;font-weight:800;font-size:15px;
+    color:#9a88c4;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:color .3s}
+  .mode button.on{color:#fff}
+  .mode button svg{width:17px;height:17px}
+
+  /* ---------- side shelves ---------- */
+  .shelf{position:absolute;top:136px;width:90px;z-index:4}
+  .shelf.left{left:8px}
+  .shelf.right{right:8px}
+  .shelf-hd{display:flex;align-items:center;justify-content:center;gap:3px;margin-bottom:7px;height:22px;
+    font-size:11.5px;font-weight:800;color:#8a74bd;white-space:nowrap}
+  .shelf-hd b{background:#fff;border-radius:999px;padding:2px 7px;border:1.5px solid var(--line);font-weight:800}
+  .scroll-wrap{position:relative}
+  .scroll-box{
+    height:366px;overflow-y:auto;overflow-x:hidden;
+    border-radius:24px;
+    background:rgba(255,255,255,.46);
+    border:1.5px solid rgba(255,255,255,.9);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 6px 16px rgba(140,110,190,.08);
+    padding:8px 3px 10px;
+    scrollbar-width:thin;
+    scrollbar-color:#cbb6ee transparent;
+    -webkit-overflow-scrolling:touch;
+  }
+  .scroll-box::-webkit-scrollbar{width:3px}
+  .scroll-box::-webkit-scrollbar-thumb{background:#cbb6ee;border-radius:99px}
+  .scroll-wrap::after{
+    content:"";position:absolute;left:2px;right:2px;bottom:2px;height:28px;border-radius:0 0 22px 22px;
+    background:linear-gradient(180deg,rgba(244,238,252,0),rgba(236,226,249,.95));
+    pointer-events:none;opacity:0;transition:opacity .2s;
+  }
+  .scroll-wrap.can-down::after{opacity:1}
+  .more-hint{
+    position:absolute;left:50%;top:calc(100% + 5px);bottom:auto;transform:translateX(-50%);
+    z-index:2;pointer-events:none;opacity:0;transition:opacity .2s;
+    font-size:10px;font-weight:800;color:#8a74bd;background:rgba(255,255,255,.92);
+    border-radius:999px;padding:1px 7px;border:1px solid #e6daf8;white-space:nowrap;
+  }
+  .scroll-wrap.can-down .more-hint{opacity:1}
+  .cards{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .card{
+    position:relative;width:78px;height:82px;border-radius:18px;background:#fff;
+    border:2px solid #ece2fa;box-shadow:0 5px 12px rgba(140,110,190,.12);
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:7px;
+    cursor:pointer;transition:transform .18s, box-shadow .18s, border-color .18s;
+  }
+  .card:active{transform:scale(.94)}
+  .card .ico{width:46px;height:46px;display:flex;align-items:center;justify-content:center}
+  .card .ico svg{width:46px;height:46px}
+  .card .nm{font-size:12px;font-weight:800;margin-top:2px;color:#71599f;white-space:nowrap}
+  .card .cnt{position:absolute;top:-6px;right:-5px;min-width:22px;height:22px;border-radius:999px;padding:0 5px;
+    background:#b79ae8;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;
+    border:2px solid #fff;box-shadow:0 2px 5px rgba(120,90,170,.25)}
+  .card.in-pot{border-color:#b395e6;box-shadow:0 0 0 3px rgba(179,149,230,.25),0 5px 12px rgba(140,110,190,.14)}
+  .card .chk{display:none;position:absolute;top:-6px;left:-5px;width:22px;height:22px;border-radius:50%;background:#8fd0b2;border:2px solid #fff;
+    align-items:center;justify-content:center}
+  .card .chk svg{width:12px;height:12px}
+  .card.in-pot .chk{display:flex}
+  .card.locked{background:#f3eefb;border:2px dashed #dccff1;box-shadow:none;cursor:default}
+  .card.locked .ico{opacity:.62;filter:grayscale(.45)}
+  .card.locked .nm{color:#a392cb}
+  .card.locked .lk{position:absolute;top:-6px;left:-5px;width:24px;height:24px;border-radius:50%;
+    background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(120,90,170,.18)}
+  .card.locked .lk svg{width:14px;height:14px}
+  .card.locked .day-tag{position:absolute;top:-7px;right:-4px;background:#e2d6f6;color:#7f6ab5;font-size:10px;font-weight:800;
+    border-radius:999px;padding:2px 6px;border:2px solid #fff}
+  .shelf-ft{margin-top:9px;text-align:center;font-size:10.5px;color:#a392cb;font-weight:700;line-height:1.3}
+
+  /* ---------- character ---------- */
+  .hero{position:absolute;left:50%;top:124px;width:230px;height:350px;transform:translateX(-50%);z-index:2;pointer-events:none}
+  .hero svg{width:100%;height:100%;overflow:visible}
+  .bubble{position:absolute;z-index:6;left:50%;top:110px;transform:translateX(-50%) translateY(6px) scale(.9);
+    background:#fff;border:2px solid #e6daf8;border-radius:16px;padding:6px 12px;font-size:12.5px;font-weight:700;color:#7a64ad;
+    box-shadow:0 6px 14px rgba(140,110,190,.14);opacity:0;transition:.25s;white-space:normal;width:max-content;max-width:84%;text-align:center;line-height:1.4;pointer-events:none}
+  .bubble.low{top:auto;bottom:262px}
+  .bubble.low:after{bottom:auto;top:-7px;transform:translateX(-50%) rotate(225deg)}
+  .bubble:after{content:"";position:absolute;left:50%;bottom:-7px;width:10px;height:10px;background:#fff;border-right:2px solid #e6daf8;border-bottom:2px solid #e6daf8;transform:translateX(-50%) rotate(45deg)}
+  .bubble.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+
+  /* character part animations */
+  #head{transform-box:view-box;transform-origin:150px 196px;transition:transform .18s ease-out}
+  #body{transform-box:view-box;transform-origin:150px 300px;transition:transform .25s ease-out}
+  #hairBack{transform-box:view-box;transform-origin:150px 90px;animation:sway 5s ease-in-out infinite}
+  @keyframes sway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}
+  .pupil{transition:transform .08s linear}
+  #char{animation:breathe 4.2s ease-in-out infinite;transform-box:view-box;transform-origin:150px 330px}
+  @keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  .spark{animation:tw 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .spark.s2{animation-delay:1.1s}
+  @keyframes tw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
+
+  /* ---------- vessel ---------- */
+  .vessel{position:absolute;left:50%;top:326px;width:210px;height:185px;transform:translateX(-50%);z-index:3}
+  .vessel .v{position:absolute;inset:0;transition:opacity .4s, transform .4s}
+  .vessel .v svg{width:100%;height:100%;overflow:visible}
+  .stage[data-mode="east"] .v-west{opacity:0;transform:scale(.9);pointer-events:none}
+  .stage[data-mode="west"] .v-east{opacity:0;transform:scale(.9);pointer-events:none}
+  .slots{position:absolute;left:50%;top:62px;transform:translateX(-50%);display:flex;gap:8px;z-index:4}
+  .stage[data-mode="west"] .slots{top:64px}
+  .slot{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.72);border:2px dashed #c9b4ee;
+    display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;transition:.2s}
+  .slot svg{width:31px;height:31px}
+  .slot.filled{border-style:solid;border-color:#fff;background:#fff;box-shadow:0 4px 10px rgba(140,110,190,.2);animation:pop .35s}
+  @keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+  .slot .plus{font-size:20px;font-weight:800;color:#b9a3e4;line-height:1;margin-top:-2px}
+  /* prop add-on slot */
+  .prop-slot{position:absolute;left:50%;top:516px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:8px;
+    background:rgba(255,255,255,.78);border:1.5px solid #eadff8;border-radius:999px;padding:4px 12px 4px 5px;cursor:pointer}
+  .prop-slot .ps-box{width:36px;height:36px;border-radius:12px;border:2px dashed #d8c39a;background:#fffaf0;display:flex;align-items:center;justify-content:center;position:relative}
+  .prop-slot .ps-box svg{width:28px;height:28px}
+  .prop-slot .ps-box .plus{font-size:18px;font-weight:800;color:#d2b57e}
+  .prop-slot.filled .ps-box{border-style:solid;border-color:#e2c893;background:#fff}
+  .prop-slot .ps-txt{font-size:12px;font-weight:800;color:#8a74bd;white-space:nowrap}
+  .prop-slot .ps-txt small{display:block;font-size:10px;color:#b09a7a;font-weight:700}
+  .card .kind-tag{position:absolute;top:-7px;right:-4px;background:#f3e2bf;color:#9a7a3e;font-size:10px;font-weight:800;border-radius:999px;padding:1px 6px;border:1.5px solid #fff}
+  .card.prop{border-color:#efe0c2}
+  .card.in-prop{border-color:#e2c893;box-shadow:0 0 0 3px rgba(226,200,147,.35),0 5px 12px rgba(140,110,190,.14)}
+  .note.disabled{opacity:.45}
+  .note.disabled input{pointer-events:none}
+  .slot .x{display:none;position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#c3adeb;color:#fff;font-size:11px;line-height:14px;text-align:center;font-weight:800}
+  .slot.filled:hover .x{display:block}
+  .smoke{animation:smoke 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom center}
+  .smoke.m2{animation-delay:1.2s}
+  @keyframes smoke{0%{opacity:0;transform:translateY(6px) scaleX(.8)}30%{opacity:.8}100%{opacity:0;transform:translateY(-26px) scaleX(1.2)}}
+  .shimmer{animation:sh 3s ease-in-out infinite}
+  @keyframes sh{0%,100%{opacity:.35}50%{opacity:.9}}
+
+  /* ---------- bottom panel ---------- */
+  .panel{position:absolute;left:10px;right:10px;bottom:10px;height:240px;z-index:5;background:rgba(255,255,255,.82);
+    backdrop-filter:blur(6px);border:2px solid #fff;border-radius:28px;box-shadow:0 10px 30px rgba(140,110,190,.16);
+    padding:14px 16px 14px;display:flex;flex-direction:column}
+  .panel-hd{display:flex;align-items:center;justify-content:space-between}
+  .panel-hd .h{font-size:17px;color:#6e57a6;letter-spacing:1px}
+  .clear{border:0;background:var(--chip);color:#8a74bd;font:inherit;font-size:12px;font-weight:800;border-radius:999px;padding:4px 11px;cursor:pointer}
+  .notes{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+  .note{display:flex;align-items:center;gap:5px;height:36px}
+  .note .lab{width:36px;height:26px;border-radius:9px;background:var(--chip);color:#7d67b0;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+  .note .nm{width:52px;flex:none;font-size:12.5px;font-weight:700;color:#8f7cbd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .note .nm.filled{color:#6e57a6;font-weight:800}
+  .note input[type=range]{flex:none;width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:999px;outline:none;
+    background:linear-gradient(90deg,#b79ae8 0 var(--p,33%),#ece3f9 var(--p,33%) 100%);cursor:pointer}
+  .note input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #a98be0;box-shadow:0 2px 5px rgba(120,90,170,.3)}
+  .note input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #a98be0}
+  .note .sw{position:relative;flex:1;min-width:0;height:22px;display:flex;align-items:center}
+  .note .sw input[type=range]{width:100%}
+  .note .cap{position:absolute;top:1px;bottom:1px;width:0;border-left:2px dashed #8f74c9;opacity:0;pointer-events:none;transition:opacity .2s}
+  .note .sw.limited .cap{opacity:.95}
+  .step{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid #d9caf3;background:#fff;color:#8a74bd;
+    font:inherit;font-size:15px;font-weight:800;line-height:1;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .step:active{transform:scale(.92)}
+  .pct-box{flex:none;width:54px;height:28px;border-radius:9px;border:1.5px solid #d4c3f0;background:#fff;
+    display:flex;align-items:center;justify-content:center;gap:0;padding:0 4px 0 2px}
+  .pct-box:focus-within{border-color:#a98be0;box-shadow:0 0 0 3px rgba(169,139,224,.22)}
+  .pct-in{width:30px;border:0;outline:none;background:transparent;text-align:right;font:inherit;font-size:13px;font-weight:800;color:#6e57a6;padding:0;user-select:text;-webkit-user-select:text}
+  .pct-box span{font-size:12px;font-weight:800;color:#9a86c8}
+  .note.disabled .step,.note.disabled .pct-in{pointer-events:none}
+  .note .sw.bump input[type=range]::-webkit-slider-thumb{animation:bump .32s ease}
+  .note .sw.bump input[type=range]::-moz-range-thumb{animation:bump .32s ease}
+  @keyframes bump{0%,100%{box-shadow:0 2px 5px rgba(120,90,170,.3)}50%{box-shadow:0 0 0 7px rgba(169,139,224,.35)}}
+  .remain{margin-left:auto;font-size:11.5px;font-weight:800;color:#9a86c8;background:#f1eafc;border-radius:999px;padding:3px 9px}
+  .remain.full{color:#6e9a78;background:#e8f4ea}
+  .go{margin-top:12px;height:52px;border:0;border-radius:999px;font:inherit;font-size:19px;font-weight:800;letter-spacing:3px;color:#fff;cursor:pointer;
+    background:linear-gradient(135deg,#c6acf1 0%,#a384dd 100%);box-shadow:0 8px 18px rgba(150,115,210,.35), inset 0 -3px 0 rgba(110,80,170,.18);
+    display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s}
+  .go:active{transform:scale(.97)}
+  .go svg{width:22px;height:22px}
+  .hint{text-align:center;font-size:11px;color:#a392cb;font-weight:700;margin-top:6px}
+
+  /* flying icon */
+  .fly{position:absolute;z-index:20;pointer-events:none;width:44px;height:44px;transition:transform .55s cubic-bezier(.4,-.2,.3,1.2), opacity .55s}
+  .fly svg{width:100%;height:100%}
+
+  /* result modal */
+  .mask{position:absolute;inset:0;z-index:30;background:rgba(120,95,170,.28);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transition:.3s}
+  .mask.show{opacity:1;pointer-events:auto}
+  .result{width:290px;background:#fff;border-radius:30px;padding:22px 20px 20px;text-align:center;transform:scale(.85);transition:.35s cubic-bezier(.5,1.6,.5,1);
+    box-shadow:0 20px 50px rgba(90,60,140,.3);border:3px solid #efe6fb}
+  .mask.show .result{transform:scale(1)}
+  .result .pic{width:120px;height:120px;margin:0 auto}
+  .result .pic svg{width:100%;height:100%}
+  .result .tag{display:inline-block;background:var(--chip);color:#8a74bd;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 10px;margin-top:6px}
+  .result h3{margin:8px 0 4px;font-size:26px;color:#6e57a6;letter-spacing:3px;font-weight:400}
+  .result p{margin:0;font-size:13px;color:#8f7cbd;line-height:1.6;font-weight:600}
+  .result .btns{display:flex;gap:10px;margin-top:16px}
+  .result .btns button{flex:1;height:42px;border-radius:999px;border:0;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+  .result .again{background:var(--chip);color:#7d67b0}
+  .result .keep{background:linear-gradient(135deg,#c6acf1,#a384dd);color:#fff}
+</style>
+</head>
+<body>
+<div class="stage" data-mode="east" id="stage">
+
+  <!-- background -->
+  <div class="bg">
+    <div class="moon"></div>
+    <svg class="petal" style="left:8%;top:-20px;animation-delay:-2s" width="14" height="14" viewBox="0 0 14 14"><path d="M7 0C11 3 13 7 7 14 1 7 3 3 7 0Z" fill="#dcc9f5"/></svg>
+    <svg class="petal" style="left:88%;top:-20px;animation-delay:-7s" width="12" height="12" viewBox="0 0 14 14"><path d="M7 0C11 3 13 7 7 14 1 7 3 3 7 0Z" fill="#e7d7f8"/></svg>
+    <svg class="petal" style="left:50%;top:-20px;animation-delay:-11s" width="10" height="10" viewBox="0 0 14 14"><path d="M7 0C11 3 13 7 7 14 1 7 3 3 7 0Z" fill="#e2d1f7"/></svg>
+  </div>
+
+  <!-- header -->
+  <div class="top">
+    <div class="title-row">
+      <div class="title">
+        <div class="t1 serif">云曦 · 生辰调香</div>
+        <div class="t2" id="subtitle">每日解锁一味香材，为她调一缕专属的香</div>
+      </div>
+      <div class="day">
+        <div class="pill">预热 第 12 / 26 天</div>
+        <div class="prog"><i></i></div>
+      </div>
+    </div>
+    <div class="mode" id="mode">
+      <div class="thumb"></div>
+      <button data-m="east" class="on">
+        <svg viewBox="0 0 24 24"><path d="M12 3c1 3 3 4 3 7a3 3 0 0 1-6 0c0-3 2-4 3-7Z" fill="currentColor"/><path d="M5 15h14l-2 5H7l-2-5Z" fill="currentColor" opacity=".8"/></svg>
+        国风
+      </button>
+      <button data-m="west">
+        <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="4" rx="1" fill="currentColor"/><path d="M8 7h8a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3Z" fill="currentColor" opacity=".85"/></svg>
+        欧风
+      </button>
+    </div>
+  </div>
+
+  <div class="bubble" id="bubble">今天想调什么香呢？</div>
+
+  <!-- shelves -->
+  <div class="shelf left">
+    <div class="shelf-hd" id="leftHd"></div>
+    <div class="scroll-wrap" id="leftWrap">
+      <div class="scroll-box" id="leftScroll"><div class="cards" id="leftCards"></div></div>
+      <div class="more-hint">下滑更多</div>
+    </div>
+  </div>
+  <div class="shelf right">
+    <div class="shelf-hd" id="rightHd"></div>
+    <div class="scroll-wrap" id="rightWrap">
+      <div class="scroll-box" id="rightScroll"><div class="cards" id="rightCards"></div></div>
+    </div>
+    <div class="shelf-ft">每日图片<br>解锁新香材或道具</div>
+  </div>
+
+  <!-- character -->
+  <div class="hero">
+    <svg viewBox="0 0 300 440" id="charSvg">
+      <defs>
+        <linearGradient id="hairG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#b9a2ea"/><stop offset="1" stop-color="#8f74cc"/>
+        </linearGradient>
+        <linearGradient id="dressG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#c9b4f1"/><stop offset="1" stop-color="#a98be0"/>
+        </linearGradient>
+        <radialGradient id="irisG" cx=".5" cy=".35" r=".7">
+          <stop offset="0" stop-color="#c3a6f2"/><stop offset=".55" stop-color="#8d6bd1"/><stop offset="1" stop-color="#5d4396"/>
+        </radialGradient>
+        <clipPath id="eyeL"><ellipse cx="112" cy="140" rx="18" ry="22"/></clipPath>
+        <clipPath id="eyeR"><ellipse cx="188" cy="140" rx="18" ry="22"/></clipPath>
+      </defs>
+
+      <ellipse cx="150" cy="344" rx="62" ry="7" fill="#d9c9f1" opacity=".5"/>
+
+      <g id="char">
+        <!-- back hair -->
+        <g id="hairBack">
+          <path d="M150 30 C82 30 58 84 62 150 C64 196 52 236 44 282 C70 272 84 250 92 228 C104 262 124 280 150 282 C176 280 196 262 208 228 C216 250 230 272 256 282 C248 236 236 196 238 150 C242 84 218 30 150 30Z" fill="url(#hairG)"/>
+        </g>
+
+        <!-- body -->
+        <g id="body">
+          <!-- sleeves / arms -->
+          <path d="M112 236 C86 244 70 270 66 300 C80 306 96 302 106 292 Z" fill="#bda4ec"/>
+          <path d="M188 236 C214 244 230 270 234 300 C220 306 204 302 194 292 Z" fill="#bda4ec"/>
+          <!-- dress -->
+          <path d="M118 226 C128 220 172 220 182 226 C196 236 206 286 214 330 C196 340 104 340 86 330 C94 286 104 236 118 226Z" fill="url(#dressG)"/>
+          <!-- inner collar -->
+          <path d="M134 224 L150 250 L166 224 C160 220 140 220 134 224Z" fill="#fbf8ff"/>
+          <path d="M140 224 L150 240 L160 224" stroke="#e0d2f6" stroke-width="2" fill="none"/>
+          <!-- sash -->
+          <path d="M100 286 C130 294 170 294 200 286 L202 300 C172 308 128 308 98 300Z" fill="#efe6fc"/>
+          <circle cx="150" cy="296" r="6" fill="#fff" stroke="#cdb9f0" stroke-width="2"/>
+          <!-- hem trim -->
+          <path d="M88 326 C110 336 190 336 212 326" stroke="#efe6fc" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <!-- hands -->
+          <circle cx="106" cy="296" r="11" fill="#fff1e8"/>
+          <circle cx="194" cy="296" r="11" fill="#fff1e8"/>
+        </g>
+
+        <!-- head -->
+        <g id="head">
+          <!-- ears -->
+          <ellipse cx="66" cy="146" rx="9" ry="12" fill="#fdeee4"/>
+          <ellipse cx="234" cy="146" rx="9" ry="12" fill="#fdeee4"/>
+          <!-- face -->
+          <path d="M150 52 C94 52 62 92 64 140 C66 186 102 214 150 214 C198 214 234 186 236 140 C238 92 206 52 150 52Z" fill="#fff3ea"/>
+          <!-- blush -->
+          <ellipse cx="96" cy="168" rx="14" ry="7" fill="#f8bfcf" opacity=".7"/>
+          <ellipse cx="204" cy="168" rx="14" ry="7" fill="#f8bfcf" opacity=".7"/>
+
+          <!-- eyes -->
+          <g id="eyes">
+            <!-- left eye -->
+            <g class="eye">
+              <ellipse cx="112" cy="140" rx="18" ry="22" fill="#fff"/>
+              <g clip-path="url(#eyeL)">
+                <g class="pupil" id="pupilL">
+                  <ellipse cx="112" cy="141" rx="13" ry="17" fill="url(#irisG)"/>
+                  <ellipse cx="112" cy="143" rx="6" ry="8.5" fill="#3f2b70"/>
+                  <circle cx="106" cy="133" r="5" fill="#fff"/>
+                  <circle cx="118" cy="150" r="2.6" fill="#fff" opacity=".9"/>
+                </g>
+                <!-- eyelid (blink) -->
+                <rect class="lid" id="lidL" x="90" y="66" width="44" height="52" fill="#fff3ea"/>
+              </g>
+              <!-- upper lash -->
+              <path d="M92 134 C96 116 128 116 132 134" stroke="#5a438f" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <path d="M130 130 l6 -5" stroke="#5a438f" stroke-width="4" stroke-linecap="round"/>
+              <!-- closed eye line -->
+              <path class="closed" id="closedL" d="M94 142 Q112 152 130 142" stroke="#5a438f" stroke-width="4.5" fill="none" stroke-linecap="round" opacity="0"/>
+            </g>
+            <!-- right eye -->
+            <g class="eye">
+              <ellipse cx="188" cy="140" rx="18" ry="22" fill="#fff"/>
+              <g clip-path="url(#eyeR)">
+                <g class="pupil" id="pupilR">
+                  <ellipse cx="188" cy="141" rx="13" ry="17" fill="url(#irisG)"/>
+                  <ellipse cx="188" cy="143" rx="6" ry="8.5" fill="#3f2b70"/>
+                  <circle cx="182" cy="133" r="5" fill="#fff"/>
+                  <circle cx="194" cy="150" r="2.6" fill="#fff" opacity=".9"/>
+                </g>
+                <rect class="lid" id="lidR" x="166" y="66" width="44" height="52" fill="#fff3ea"/>
+              </g>
+              <path d="M168 134 C172 116 204 116 208 134" stroke="#5a438f" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <path d="M170 130 l-6 -5" stroke="#5a438f" stroke-width="4" stroke-linecap="round"/>
+              <path class="closed" id="closedR" d="M170 142 Q188 152 206 142" stroke="#5a438f" stroke-width="4.5" fill="none" stroke-linecap="round" opacity="0"/>
+            </g>
+          </g>
+
+          <!-- brows (slightly soft, a touch wistful) -->
+          <path d="M98 106 Q110 100 124 104" stroke="#9b84cc" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M176 104 Q190 100 202 106" stroke="#9b84cc" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+
+          <!-- nose & mouth -->
+          <path d="M148 164 q2 2 4 0" stroke="#e7b9a8" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <path id="mouth" d="M143 179 Q146.5 184 150 180 Q153.5 184 157 179" stroke="#d98aa0" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+
+          <!-- front hair / bangs (smooth hairline, slight center dip) -->
+          <path d="M150 28 C92 28 60 70 62 128 C63 150 62 180 64 204 C66 218 76 222 82 212 C87 202 86 170 85 146 C84 132 84 122 86 114 C104 124 130 126 150 120 C170 126 196 124 214 114 C216 122 216 132 215 146 C214 170 213 202 218 212 C224 222 234 218 236 204 C238 180 237 150 238 128 C240 70 208 28 150 28Z" fill="url(#hairG)"/>
+          <!-- hair shine -->
+          <path d="M112 56 C126 44 174 44 188 56" stroke="#e3d6fa" stroke-width="5" fill="none" stroke-linecap="round" opacity=".75"/>
+          <path d="M92 62 C96 56 102 52 108 50" stroke="#e3d6fa" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>
+
+          <!-- hair ornament: wisteria / flower pin on the left -->
+          <g transform="translate(94 74)">
+            <path d="M-4 6 L-16 40" stroke="#f3dca0" stroke-width="3" stroke-linecap="round"/>
+            <g fill="#fff">
+              <circle cx="0" cy="-7" r="6"/><circle cx="6.6" cy="-2.2" r="6"/><circle cx="4.1" cy="5.7" r="6"/><circle cx="-4.1" cy="5.7" r="6"/><circle cx="-6.6" cy="-2.2" r="6"/>
+            </g>
+            <circle cx="0" cy="0" r="3.6" fill="#f6d36b"/>
+            <circle cx="-12" cy="30" r="3" fill="#d9c6f6"/>
+            <circle cx="-15" cy="38" r="2.4" fill="#c6acf1"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- sparkles -->
+      <g class="spark" transform="translate(40 110)"><path d="M0 -9 L2.5 -2.5 L9 0 L2.5 2.5 L0 9 L-2.5 2.5 L-9 0 L-2.5 -2.5Z" fill="#fff"/></g>
+      <g class="spark s2" transform="translate(262 96)"><path d="M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2Z" fill="#fff"/></g>
+    </svg>
+  </div>
+
+  <!-- vessel -->
+  <div class="vessel" id="vessel">
+    <!-- 国风 香炉 -->
+    <div class="v v-east">
+      <svg viewBox="0 0 200 176">
+        <ellipse cx="100" cy="166" rx="70" ry="7" fill="#d6c4f0" opacity=".55"/>
+        <!-- smoke -->
+
+        <!-- legs -->
+        <path d="M62 140 L56 160 L72 160 L74 142Z" fill="#9b82d0"/>
+        <path d="M138 140 L144 160 L128 160 L126 142Z" fill="#9b82d0"/>
+        <path d="M94 146 L92 162 L108 162 L106 146Z" fill="#9b82d0"/>
+        <!-- handles -->
+        <path d="M36 92 C18 86 18 112 38 110" stroke="#a98be0" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M164 92 C182 86 182 112 162 110" stroke="#a98be0" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <!-- body -->
+        <path d="M34 84 C34 124 60 148 100 148 C140 148 166 124 166 84 Z" fill="#b79ce8"/>
+        <path d="M34 84 C34 124 60 148 100 148 C140 148 166 124 166 84 Z" fill="url(#burnerShade)"/>
+        <defs><linearGradient id="burnerShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#6f55a8" stop-opacity=".18"/></linearGradient></defs>
+        <!-- pattern -->
+        <path d="M60 118 q10 -8 20 0 t20 0 t20 0 t20 0" stroke="#efe6fc" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>
+        <circle cx="100" cy="104" r="5" fill="#efe6fc" opacity=".9"/>
+        <!-- rim -->
+        <ellipse cx="100" cy="84" rx="68" ry="16" fill="#cdb8f2"/>
+        <ellipse cx="100" cy="84" rx="56" ry="11" fill="#8d74c4"/>
+        <!-- incense ash -->
+        <ellipse cx="100" cy="84" rx="50" ry="9" fill="#e9def9"/>
+      </svg>
+    </div>
+    <!-- 欧风 调香碗 / 香水 -->
+    <div class="v v-west">
+      <svg viewBox="0 0 200 176">
+        <ellipse cx="100" cy="166" rx="74" ry="7" fill="#d6c4f0" opacity=".55"/>
+        <!-- glass bottle behind right -->
+        <g transform="translate(150 70)">
+          <rect x="-6" y="-26" width="12" height="10" rx="2" fill="#cdb8f2"/>
+          <rect x="-9" y="-18" width="18" height="5" rx="2" fill="#b79ce8"/>
+          <path d="M-16 -12 h32 a6 6 0 0 1 6 6 v48 a8 8 0 0 1 -8 8 h-28 a8 8 0 0 1 -8 -8 v-48 a6 6 0 0 1 6 -6Z" fill="#efe6fc" stroke="#c9b4ee" stroke-width="2.5"/>
+          <path d="M-20 14 h40 v26 a8 8 0 0 1 -8 8 h-24 a8 8 0 0 1 -8 -8Z" fill="#d8c4f5"/>
+          <path d="M-14 -6 v40" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+        </g>
+        <!-- bowl -->
+        <path d="M26 84 C26 128 58 156 100 156 C142 156 174 128 174 84 Z" fill="#f6f0fd" stroke="#cdb8f2" stroke-width="3"/>
+        <path d="M34 100 C40 130 66 148 100 148 C134 148 160 130 166 100" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"/>
+        <!-- foot -->
+        <path d="M78 154 L74 164 L126 164 L122 154Z" fill="#cdb8f2"/>
+        <!-- rim -->
+        <ellipse cx="100" cy="84" rx="76" ry="17" fill="#e4d6f8" stroke="#cdb8f2" stroke-width="2"/>
+        <!-- liquid -->
+        <ellipse cx="100" cy="85" rx="66" ry="12" fill="#c9b0f0"/>
+        <ellipse cx="100" cy="85" rx="66" ry="12" fill="url(#liq)"/>
+        <defs><radialGradient id="liq" cx=".4" cy=".4" r=".7"><stop offset="0" stop-color="#efe4ff"/><stop offset="1" stop-color="#b496e6"/></radialGradient></defs>
+        <ellipse class="shimmer" cx="80" cy="83" rx="16" ry="3" fill="#fff" opacity=".7"/>
+        <!-- stirring rod -->
+        <path d="M128 88 L160 30" stroke="#e8d6b8" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="161" cy="28" r="4" fill="#d9bf98"/>
+      </svg>
+    </div>
+
+    <div class="slots" id="slots"></div>
+  </div>
+
+  <!-- optional prop add-on -->
+  <div class="prop-slot" id="propSlot"></div>
+
+  <!-- bottom panel -->
+  <div class="panel">
+    <div class="panel-hd">
+      <div class="h serif" id="panelTitle">调香台 · 三层香调</div>
+      <span class="remain" id="remain"></span>
+      <button class="clear" id="clearBtn">清空</button>
+    </div>
+    <div class="notes" id="notes"></div>
+    <button class="go" id="goBtn">
+      <svg viewBox="0 0 24 24"><path d="M12 2c1.2 3.4 3.4 4.6 3.4 7.8A3.4 3.4 0 0 1 12 13a3.4 3.4 0 0 1-3.4-3.2C8.6 6.6 10.8 5.4 12 2Z" fill="#fff"/><path d="M5 16c2 2 4 2 7 2s5 0 7-2c-.6 3.4-3.4 6-7 6s-6.4-2.6-7-6Z" fill="#fff" opacity=".85"/></svg>
+      <span id="goText">开始调香</span>
+    </button>
+    <div class="hint">左边选香材，右边选承载香的道具 · 滑杆或直接输入配比</div>
+  </div>
+
+  <!-- result -->
+  <div class="mask" id="mask">
+    <div class="result">
+      <div class="pic" id="resPic"></div>
+      <span class="tag" id="resTag"></span>
+      <h3 class="serif" id="resName"></h3>
+      <p id="resDesc"></p>
+      <div class="btns">
+        <button class="again" id="againBtn">再调一次</button>
+        <button class="keep" id="keepBtn">收下</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ icon library ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- 紫藤 wisteria -->
+    <symbol id="i-wisteria" viewBox="0 0 64 64">
+      <path d="M14 12 C26 8 40 8 52 12" stroke="#8fbf8a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M22 12 C18 22 20 30 24 36" stroke="#8fbf8a" stroke-width="2.5" fill="none"/>
+      <path d="M42 12 C46 22 44 30 40 36" stroke="#8fbf8a" stroke-width="2.5" fill="none"/>
+      <ellipse cx="32" cy="18" rx="9" ry="6" fill="#c9b0f0"/>
+      <ellipse cx="24" cy="27" rx="8" ry="6" fill="#b89ae8"/>
+      <ellipse cx="40" cy="27" rx="8" ry="6" fill="#b89ae8"/>
+      <ellipse cx="32" cy="35" rx="8" ry="6" fill="#a98be0"/>
+      <ellipse cx="26" cy="43" rx="6.5" ry="5.5" fill="#9b7ad6"/>
+      <ellipse cx="38" cy="43" rx="6.5" ry="5.5" fill="#9b7ad6"/>
+      <ellipse cx="32" cy="51" rx="5.5" ry="5" fill="#8b6bcc"/>
+    </symbol>
+    <!-- 沉香 agarwood -->
+    <symbol id="i-agarwood" viewBox="0 0 64 64">
+      <path d="M18 44 C14 34 20 20 32 16 C44 12 52 22 50 32 C56 36 52 48 42 50 C32 53 22 52 18 44Z" fill="#b08a63"/>
+      <path d="M24 40 C22 32 28 24 36 22" stroke="#8a6846" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M30 46 C34 40 40 38 46 40" stroke="#8a6846" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M36 30 C40 28 44 30 45 34" stroke="#d9bf98" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M44 12 C42 8 46 6 44 2" stroke="#cdbbeb" stroke-width="2" fill="none" stroke-linecap="round" opacity="0"/>
+    </symbol>
+    <!-- 线香 incense sticks -->
+    <symbol id="i-incense" viewBox="0 0 64 64">
+      <g stroke-linecap="round">
+        <path d="M24 56 L30 12" stroke="#c9a37a" stroke-width="3.5"/>
+        <path d="M32 56 L34 10" stroke="#d9b58a" stroke-width="3.5"/>
+        <path d="M40 56 L40 14" stroke="#c9a37a" stroke-width="3.5"/>
+      </g>
+      <circle cx="30" cy="11" r="2.4" fill="#ffb27a"/>
+      <path d="M30 8 C26 4 33 2 30 -2" stroke="#d9c8f3" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="18" y="50" width="28" height="8" rx="3" fill="#b79ce8"/>
+    </symbol>
+    <!-- 山间药草 herbs -->
+    <symbol id="i-herb" viewBox="0 0 64 64">
+      <path d="M32 58 C32 44 32 30 32 14" stroke="#86b584" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M32 44 C22 42 16 34 18 26 C26 28 32 34 32 44Z" fill="#a6d2a0"/>
+      <path d="M32 36 C42 34 48 26 46 18 C38 20 32 26 32 36Z" fill="#b6dcae"/>
+      <path d="M32 24 C26 20 24 14 27 8 C33 11 34 18 32 24Z" fill="#9ccb98"/>
+      <path d="M32 24 C38 20 40 14 37 8 C31 11 30 18 32 24Z" fill="#aed6a8"/>
+    </symbol>
+    <!-- 晨露 dew -->
+    <symbol id="i-dew" viewBox="0 0 64 64">
+      <path d="M32 8 C40 22 50 30 50 40 A18 18 0 0 1 14 40 C14 30 24 22 32 8Z" fill="#bcd8f5"/>
+      <path d="M32 8 C40 22 50 30 50 40 A18 18 0 0 1 14 40 C14 30 24 22 32 8Z" fill="none" stroke="#9fc2ea" stroke-width="2"/>
+      <ellipse cx="25" cy="38" rx="4" ry="7" fill="#fff" opacity=".85" transform="rotate(15 25 38)"/>
+      <circle cx="38" cy="46" r="2.5" fill="#fff" opacity=".7"/>
+    </symbol>
+    <!-- 桂花 osmanthus -->
+    <symbol id="i-osmanthus" viewBox="0 0 64 64">
+      <g fill="#f6cf6b">
+        <g transform="translate(32 32)"><ellipse rx="6" ry="12" transform="rotate(0)"/><ellipse rx="6" ry="12" transform="rotate(90)"/></g>
+      </g>
+      <circle cx="32" cy="32" r="4" fill="#f2a93b"/>
+      <g transform="translate(14 16) scale(.45)" fill="#f9dc8e"><g transform="translate(32 32)"><ellipse rx="6" ry="12"/><ellipse rx="6" ry="12" transform="rotate(90)"/></g></g>
+      <g transform="translate(40 40) scale(.4)" fill="#f9dc8e"><g transform="translate(32 32)"><ellipse rx="6" ry="12"/><ellipse rx="6" ry="12" transform="rotate(90)"/></g></g>
+    </symbol>
+    <!-- 白檀 sandalwood (locked silhouettes too) -->
+    <symbol id="i-sandal" viewBox="0 0 64 64">
+      <rect x="14" y="26" width="36" height="22" rx="8" fill="#d8bf9c"/>
+      <ellipse cx="50" cy="37" rx="5" ry="11" fill="#c7aa84"/>
+      <ellipse cx="50" cy="37" rx="2.5" ry="6" fill="#b3936c"/>
+      <path d="M20 32 h20" stroke="#c7aa84" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <!-- 竹叶 bamboo -->
+    <symbol id="i-bamboo" viewBox="0 0 64 64">
+      <path d="M12 52 C24 40 38 24 54 12 C50 30 36 46 12 52Z" fill="#a3cf9a"/>
+      <path d="M16 50 C28 40 40 28 52 14" stroke="#7fb37a" stroke-width="2" fill="none"/>
+      <path d="M10 40 C20 34 30 30 42 28 C34 38 24 44 10 40Z" fill="#b8dcb0"/>
+    </symbol>
+    <!-- 玫瑰 rose -->
+    <symbol id="i-rose" viewBox="0 0 64 64">
+      <path d="M32 36 C28 44 28 52 32 58" stroke="#8fbf8a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M31 46 C22 44 18 38 20 34 C26 34 30 40 31 46Z" fill="#a6d2a0"/>
+      <circle cx="32" cy="24" r="17" fill="#f3a6c0"/>
+      <path d="M32 10 C24 12 18 18 19 26 C20 33 26 38 32 40 C38 38 44 33 45 26 C46 18 40 12 32 10Z" fill="#ee93b3"/>
+      <path d="M32 15 C27 16 24 20 25 25 C26 29 29 32 32 33 C35 32 38 29 39 25 C40 20 37 16 32 15Z" fill="#f6bcd0"/>
+      <path d="M29 22 C31 20 34 20 35 23 C36 26 33 28 31 26" stroke="#e27aa0" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <!-- 柑橘 citrus -->
+    <symbol id="i-citrus" viewBox="0 0 64 64">
+      <circle cx="32" cy="36" r="21" fill="#f9c35c"/>
+      <circle cx="32" cy="36" r="16.5" fill="#ffe6a3"/>
+      <g stroke="#f9c35c" stroke-width="2">
+        <path d="M32 20 V52"/><path d="M16 36 H48"/><path d="M21 25 L43 47"/><path d="M43 25 L21 47"/>
+      </g>
+      <circle cx="32" cy="36" r="3" fill="#fff3cf"/>
+      <path d="M34 14 C38 6 48 6 50 10 C46 16 40 17 34 14Z" fill="#9ccb98"/>
+    </symbol>
+    <!-- 薰衣草 lavender -->
+    <symbol id="i-lavender" viewBox="0 0 64 64">
+      <path d="M32 60 L32 30" stroke="#8fbf8a" stroke-width="3" stroke-linecap="round"/>
+      <g fill="#a98be0">
+        <ellipse cx="32" cy="8" rx="4" ry="5"/>
+        <ellipse cx="27" cy="15" rx="4.5" ry="5"/><ellipse cx="37" cy="15" rx="4.5" ry="5"/>
+        <ellipse cx="26" cy="23" rx="5" ry="5.5"/><ellipse cx="38" cy="23" rx="5" ry="5.5"/>
+        <ellipse cx="32" cy="19" rx="4.5" ry="5"/>
+        <ellipse cx="27" cy="31" rx="4.5" ry="5"/><ellipse cx="37" cy="31" rx="4.5" ry="5"/>
+        <ellipse cx="32" cy="27" rx="4.5" ry="5"/>
+      </g>
+      <path d="M32 50 C24 48 20 42 22 38 C28 40 32 44 32 50Z" fill="#a6d2a0"/>
+    </symbol>
+    <!-- 茉莉 jasmine -->
+    <symbol id="i-jasmine" viewBox="0 0 64 64">
+      <g fill="#fffdf6" stroke="#e6dcf2" stroke-width="1.5">
+        <ellipse cx="32" cy="16" rx="6" ry="11"/>
+        <ellipse cx="47" cy="27" rx="6" ry="11" transform="rotate(72 47 27)"/>
+        <ellipse cx="41" cy="45" rx="6" ry="11" transform="rotate(144 41 45)"/>
+        <ellipse cx="23" cy="45" rx="6" ry="11" transform="rotate(216 23 45)"/>
+        <ellipse cx="17" cy="27" rx="6" ry="11" transform="rotate(288 17 27)"/>
+      </g>
+      <circle cx="32" cy="32" r="5.5" fill="#f6d36b"/>
+    </symbol>
+    <!-- 香草 vanilla -->
+    <symbol id="i-vanilla" viewBox="0 0 64 64">
+      <path d="M20 8 C18 26 22 44 30 58" stroke="#8a6846" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M36 6 C34 26 38 44 46 56" stroke="#9c7852" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M14 18 C22 14 32 14 40 18" stroke="#f1d9a8" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <!-- 佛手柑 bergamot -->
+    <symbol id="i-bergamot" viewBox="0 0 64 64">
+      <path d="M32 14 C46 14 54 26 52 38 C50 50 42 56 32 56 C22 56 14 50 12 38 C10 26 18 14 32 14Z" fill="#d6dc6a"/>
+      <path d="M32 14 C30 8 34 4 38 4" stroke="#9ccb98" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M22 30 C24 24 30 22 34 24" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
+    </symbol>
+    <!-- 鸢尾 iris -->
+    <symbol id="i-iris" viewBox="0 0 64 64">
+      <path d="M32 58 L32 34" stroke="#8fbf8a" stroke-width="3" stroke-linecap="round"/>
+      <path d="M32 36 C20 36 12 28 14 18 C22 22 28 28 32 36Z" fill="#b79ae8"/>
+      <path d="M32 36 C44 36 52 28 50 18 C42 22 36 28 32 36Z" fill="#b79ae8"/>
+      <path d="M32 36 C26 28 26 14 32 6 C38 14 38 28 32 36Z" fill="#cdb8f2"/>
+      <circle cx="32" cy="34" r="3" fill="#f6d36b"/>
+    </symbol>
+    <!-- 香水瓶 perfume bottle -->
+    <symbol id="i-bottle" viewBox="0 0 64 64">
+      <rect x="26" y="6" width="12" height="8" rx="2" fill="#cdb8f2"/>
+      <rect x="28" y="14" width="8" height="6" fill="#b79ce8"/>
+      <path d="M18 22 h28 a6 6 0 0 1 6 6 v24 a6 6 0 0 1 -6 6 h-28 a6 6 0 0 1 -6 -6 v-24 a6 6 0 0 1 6 -6Z" fill="#f3ecfd" stroke="#c9b4ee" stroke-width="2.5"/>
+      <path d="M14 38 h36 v14 a6 6 0 0 1 -6 6 h-24 a6 6 0 0 1 -6 -6Z" fill="#d8c4f5"/>
+      <path d="M20 27 v22" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <!-- 香薰 candle -->
+    <symbol id="i-candle" viewBox="0 0 64 64">
+      <path d="M32 6 C36 12 38 15 38 19 a6 6 0 0 1 -12 0 c0 -4 2 -7 6 -13Z" fill="#ffc27a"/>
+      <path d="M18 26 h28 v28 a4 4 0 0 1 -4 4 h-20 a4 4 0 0 1 -4 -4Z" fill="#efe6fc" stroke="#cdb8f2" stroke-width="2.5"/>
+      <ellipse cx="32" cy="26" rx="14" ry="4" fill="#dcccf6"/>
+      <path d="M24 36 h16" stroke="#cdb8f2" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M24 43 h16" stroke="#cdb8f2" stroke-width="2.5" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- 串珠 beads -->
+    <symbol id="i-beads" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="34" rx="20" ry="18" fill="none" stroke="#e4c99a" stroke-width="2.4"/>
+      <circle cx="32" cy="15" r="5.2" fill="#f3d7a4" stroke="#d7b57a" stroke-width="1.4"/>
+      <circle cx="46" cy="24" r="5.6" fill="#d7c2f4" stroke="#b79ae8" stroke-width="1.4"/>
+      <circle cx="49" cy="40" r="5.4" fill="#c9b0f0" stroke="#a98be0" stroke-width="1.4"/>
+      <circle cx="36" cy="51" r="5.6" fill="#efe0c4" stroke="#d7b57a" stroke-width="1.4"/>
+      <circle cx="22" cy="48" r="5.4" fill="#cbb6ee" stroke="#a98be0" stroke-width="1.4"/>
+      <circle cx="15" cy="34" r="5.6" fill="#e7d7f8" stroke="#b79ae8" stroke-width="1.4"/>
+      <circle cx="20" cy="21" r="5.2" fill="#f6e2b8" stroke="#d7b57a" stroke-width="1.4"/>
+    </symbol>
+    <!-- 香盒 scent box -->
+    <symbol id="i-sbox" viewBox="0 0 64 64">
+      <rect x="12" y="28" width="40" height="24" rx="7" fill="#ead7b4" stroke="#c9a87a" stroke-width="2"/>
+      <path d="M10 22 h44 a6 6 0 0 1 0 12 h-44 a6 6 0 0 1 0 -12Z" fill="#f6e6c8" stroke="#c9a87a" stroke-width="2"/>
+      <circle cx="32" cy="28" r="3.2" fill="#c9a87a"/>
+      <path d="M22 42 h20" stroke="#d9bf98" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M28 14 C26 10 30 8 29 4" stroke="#d7c6f2" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M36 15 C38 11 34 9 36 5" stroke="#d7c6f2" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <!-- 纸 scented paper -->
+    <symbol id="i-paper" viewBox="0 0 64 64">
+      <path d="M18 8 h20 l12 12 v34 a4 4 0 0 1 -4 4 H18 a4 4 0 0 1 -4 -4 V12 a4 4 0 0 1 4 -4Z" fill="#fffdf8" stroke="#e0d0b4" stroke-width="2"/>
+      <path d="M38 8 v10 a2 2 0 0 0 2 2 h10" fill="#f4e7cf" stroke="#e0d0b4" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M23 32 h18" stroke="#d4c2f0" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M23 40 h13" stroke="#e2d4f6" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="40" cy="46" r="3" fill="#e7d3f8"/>
+    </symbol>
+    <!-- 信封 envelope -->
+    <symbol id="i-envelope" viewBox="0 0 64 64">
+      <rect x="8" y="16" width="48" height="34" rx="6" fill="#f8f3ff" stroke="#cbb6ee" stroke-width="2"/>
+      <path d="M10 19 L32 35 L54 19" fill="#efe4fc" stroke="#cbb6ee" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M11 47 L27 33" stroke="#dcccf6" stroke-width="2" stroke-linecap="round"/>
+      <path d="M53 47 L37 33" stroke="#dcccf6" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="32" cy="33" r="3.2" fill="#e8c98a"/>
+    </symbol>
+    <!-- lock -->
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="5" y="10" width="14" height="11" rx="3" fill="#a691d3"/>
+      <path d="M8 10 V7.5 a4 4 0 0 1 8 0 V10" stroke="#a691d3" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <circle cx="12" cy="15.5" r="1.6" fill="#fff"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 L10 17 L19 7.5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+  function fitStage(){
+    if(window.innerWidth < 480){ stage.style.removeProperty('--fit'); return; }
+    const k = Math.min(1, (window.innerHeight - 36) / 860, (window.innerWidth - 36) / 406);
+    stage.style.setProperty('--fit', k.toFixed(3));
+  }
+  window.addEventListener('resize', fitStage); fitStage();
+
+  /* ---------------- data ---------------- */
+  const DATA = {
+    east: {
+      leftHd: '香材', rightHd: '道具',
+      vesselName: '香炉',
+      left: [
+        {id:'e1', name:'紫藤', icon:'i-wisteria'},
+        {id:'e2', name:'沉香', icon:'i-agarwood'},
+        {id:'e3', name:'晨露', icon:'i-dew'},
+        {id:'e4', name:'桂花', icon:'i-osmanthus'},
+        {id:'e6', name:'山间药草', icon:'i-herb'},
+        {id:'e7', name:'白檀', icon:'i-sandal', locked:true, day:14},
+        {id:'e8', name:'竹叶', icon:'i-bamboo', locked:true, day:16},
+      ],
+      right: [
+        {id:'ep1', name:'串珠', icon:'i-beads', kind:'prop'},
+        {id:'ep2', name:'香盒', icon:'i-sbox', kind:'prop'},
+        {id:'ep3', name:'纸', icon:'i-paper', kind:'prop'},
+        {id:'ep4', name:'信封', icon:'i-envelope', kind:'prop'},
+      ],
+      notes: ['前调','中调','后调'],
+      title: '调香台 · 三层香调',
+      go: '开始调香'
+    },
+    west: {
+      leftHd: '香材', rightHd: '道具',
+      vesselName: '调香碗',
+      left: [
+        {id:'w1', name:'玫瑰', icon:'i-rose'},
+        {id:'w2', name:'柑橘', icon:'i-citrus'},
+        {id:'w3', name:'薰衣草', icon:'i-lavender'},
+        {id:'w4', name:'茉莉', icon:'i-jasmine'},
+        {id:'w7', name:'香草', icon:'i-vanilla', locked:true, day:15},
+        {id:'w8', name:'佛手柑', icon:'i-bergamot', locked:true, day:18},
+        {id:'w9', name:'鸢尾', icon:'i-iris', locked:true, day:20},
+      ],
+      right: [
+        {id:'wp1', name:'串珠', icon:'i-beads', kind:'prop'},
+        {id:'wp2', name:'香盒', icon:'i-sbox', kind:'prop'},
+        {id:'wp3', name:'纸', icon:'i-paper', kind:'prop'},
+        {id:'wp4', name:'信封', icon:'i-envelope', kind:'prop'},
+      ],
+      notes: ['前调','中调','后调'],
+      title: '调香台 · 香水配方',
+      go: '开始调香'
+    }
+  };
+  const MAX = 3;
+  const state = {
+    east: {slots:[null,null,null], ratio:[0,0,0], prop:null},
+    west: {slots:[null,null,null], ratio:[0,0,0], prop:null},
+  };
+  const params = new URLSearchParams(location.search);
+  let mode = params.get('mode') === 'west' ? 'west' : 'east';
+
+  const icon = (id, cls) => `<svg class="${cls||''}"><use href="#${id}"/></svg>`;
+
+  /* ---------------- render shelves ---------------- */
+  function cardHTML(it){
+    const isProp = it.kind === 'prop';
+    if(it.locked){
+      return `<div class="card locked${isProp?' prop':''}" data-id="${it.id}">
+        <div class="ico">${icon(it.icon)}</div>
+        <div class="lk">${icon('i-lock')}</div>
+        <div class="day-tag">第${it.day}天</div>
+        <div class="nm">${it.name}</div>
+      </div>`;
+    }
+    const used = isProp ? state[mode].prop === it.id : state[mode].slots.includes(it.id);
+    return `<div class="card${isProp?' prop':''}${used ? (isProp?' in-prop':' in-pot') : ''}" data-id="${it.id}">
+      <div class="chk">${icon('i-check')}</div>
+      ${isProp ? '<div class="kind-tag">道具</div>' : ''}
+      <div class="ico">${icon(it.icon)}</div>
+      <div class="nm">${it.name}</div>
+    </div>`;
+  }
+  function allItems(){ return DATA[mode].left.concat(DATA[mode].right); }
+  function findItem(id){ return allItems().find(x=>x.id===id); }
+
+  function updateScrollHints(){
+    [['leftScroll','leftWrap'],['rightScroll','rightWrap']].forEach(([boxId, wrapId])=>{
+      const box = document.getElementById(boxId);
+      const wrap = document.getElementById(wrapId);
+      if(!box || !wrap) return;
+      const can = box.scrollHeight - box.clientHeight - box.scrollTop > 8;
+      wrap.classList.toggle('can-down', can);
+    });
+  }
+  ['leftScroll','rightScroll'].forEach(id=>{
+    const box = document.getElementById(id);
+    if(box) box.addEventListener('scroll', updateScrollHints, {passive:true});
+  });
+
+  function renderShelves(){
+    const d = DATA[mode];
+    const leftBox = document.getElementById('leftScroll');
+    const rightBox = document.getElementById('rightScroll');
+    const ltop = leftBox.scrollTop, rtop = rightBox.scrollTop;
+    document.getElementById('leftHd').innerHTML = `<b>${d.leftHd}</b>`;
+    document.getElementById('rightHd').innerHTML = `<b>${d.rightHd}</b>`;
+    document.getElementById('leftCards').innerHTML = d.left.map(cardHTML).join('');
+    document.getElementById('rightCards').innerHTML = d.right.map(cardHTML).join('');
+    leftBox.scrollTop = ltop; rightBox.scrollTop = rtop;
+    updateScrollHints();
+    document.querySelectorAll('.card:not(.locked)').forEach(c=>{
+      c.addEventListener('click', ()=>toggleItem(c.dataset.id, c));
+    });
+    document.querySelectorAll('.card.locked').forEach(c=>{
+      c.addEventListener('click', ()=>{
+        const it = findItem(c.dataset.id);
+        say(`第 ${it.day} 天的图片会解锁「${it.name}」哦`);
+      });
+    });
+  }
+
+  /* ---------------- slots & notes ---------------- */
+  function renderSlots(){
+    const s = state[mode].slots;
+    document.getElementById('slots').innerHTML = s.map((id,i)=>{
+      if(!id) return `<div class="slot" data-i="${i}"><span class="plus">+</span></div>`;
+      const it = findItem(id);
+      return `<div class="slot filled" data-i="${i}" title="点一下取出">${icon(it.icon)}<span class="x">×</span></div>`;
+    }).join('');
+    document.querySelectorAll('.slot.filled').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        state[mode].slots[+el.dataset.i] = null;
+        state[mode].ratio[+el.dataset.i] = 0;
+        renderAll();
+      });
+    });
+  }
+  function renderNotes(){
+    const s = state[mode].slots, r = state[mode].ratio;
+    const labels = DATA[mode].notes;
+    document.getElementById('notes').innerHTML = labels.map((lab,i)=>{
+      const it = s[i] ? findItem(s[i]) : null;
+      return `<div class="note${it?'':' disabled'}" data-i="${i}">
+        <div class="lab">${lab}</div>
+        <div class="nm ${it?'filled':''}">${it? it.name : '待放入'}</div>
+        <button type="button" class="step" data-i="${i}" data-d="-1" aria-label="减少1%">−</button>
+        <div class="sw" data-i="${i}"><input type="range" min="0" max="100" step="1" value="${r[i]}" data-i="${i}"><div class="cap"></div></div>
+        <button type="button" class="step" data-i="${i}" data-d="1" aria-label="增加1%">+</button>
+        <label class="pct-box"><input class="pct-in" data-i="${i}" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${r[i]}" aria-label="${lab}配比"><span>%</span></label>
+      </div>`;
+    }).join('');
+    document.querySelectorAll('.note input[type=range]').forEach(inp=>{
+      inp.addEventListener('input', ()=>setRatio(+inp.dataset.i, +inp.value));
+    });
+    document.querySelectorAll('.note .step').forEach(btn=>{
+      const bump = ()=>{
+        const i = +btn.dataset.i;
+        if(!state[mode].slots[i]) return;
+        setRatio(i, state[mode].ratio[i] + (+btn.dataset.d));
+      };
+      let holdTimer = 0, holdIv = 0;
+      const stopHold = ()=>{ clearTimeout(holdTimer); clearInterval(holdIv); holdTimer = 0; holdIv = 0; };
+      btn.addEventListener('pointerdown', e=>{
+        e.preventDefault();
+        bump();
+        stopHold();
+        holdTimer = setTimeout(()=>{ holdIv = setInterval(bump, 70); }, 380);
+      });
+      btn.addEventListener('pointerup', stopHold);
+      btn.addEventListener('pointercancel', stopHold);
+      btn.addEventListener('pointerleave', stopHold);
+    });
+    document.querySelectorAll('.note .pct-in').forEach(inp=>{
+      inp.addEventListener('focus', ()=>inp.select());
+      inp.addEventListener('keydown', e=>{
+        if(e.key === 'Enter'){ e.preventDefault(); inp.blur(); }
+      });
+      const commit = ()=>{
+        const i = +inp.dataset.i;
+        if(!state[mode].slots[i]){ inp.value = 0; return; }
+        const n = parseInt(String(inp.value).replace(/[^\d]/g,''), 10);
+        if(Number.isNaN(n)){ inp.value = state[mode].ratio[i]; return; }
+        setRatio(i, n);
+        inp.value = String(state[mode].ratio[i]);
+      };
+      inp.addEventListener('blur', commit);
+    });
+    document.getElementById('panelTitle').textContent = DATA[mode].title;
+    document.getElementById('goText').textContent = DATA[mode].go;
+    refreshSliderMarks();
+  }
+  function capFor(i){
+    const r = state[mode].ratio;
+    return 100 - (r[0]+r[1]+r[2] - r[i]);
+  }
+  function refreshSliderMarks(){
+    const r = state[mode].ratio;
+    // Track is always 0–100, so the thumb position matches the percentage.
+    // Fine changes use the − / + buttons (1%) or typing in the number.
+    document.querySelectorAll('.note .sw').forEach(sw=>{
+      const k = +sw.dataset.i, cap = capFor(k);
+      const inp = sw.querySelector('input[type=range]');
+      if(!inp) return;
+      inp.min = '0';
+      inp.max = '100';
+      inp.value = String(r[k]);
+      inp.style.setProperty('--p', r[k] + '%');
+      const capEl = sw.querySelector('.cap');
+      if(capEl) capEl.style.left = cap + '%';
+      sw.classList.toggle('limited', cap < 100 && !!state[mode].slots[k] && Math.abs(cap - r[k]) > 2);
+    });
+    document.querySelectorAll('.note .pct-in').forEach(inp=>{
+      inp.value = String(r[+inp.dataset.i]);
+    });
+    const used = r[0]+r[1]+r[2];
+    const rem = document.getElementById('remain');
+    if(rem){
+      rem.textContent = used >= 100 ? '配比已满 100%' : `还剩 ${100-used}% 可分配`;
+      rem.classList.toggle('full', used >= 100);
+    }
+  }
+  let limitHintAt = 0;
+  function setRatio(i, v){
+    const r = state[mode].ratio;
+    v = Math.max(0, Math.min(100, v));
+    const cap = capFor(i);
+    const labels = DATA[mode].notes;
+    if(v > cap){
+      v = cap;
+      const now = Date.now();
+      const sw = document.querySelector(`.note .sw[data-i="${i}"]`);
+      if(sw){ sw.classList.remove('bump'); void sw.offsetWidth; sw.classList.add('bump'); }
+      if(now - limitHintAt > 1500){
+        limitHintAt = now;
+        const others = [0,1,2].filter(k=>k!==i).map(k=>labels[k]).join('或');
+        say(`${labels[i]}最多只能到 ${cap}% 啦，先把${others}调低一点，就能继续往上拉～`, true);
+      }
+    }
+    r[i] = Math.round(v);
+    // only this note changes; the other two keep their values
+    refreshSliderMarks();
+  }
+
+  function renderProp(){
+    const el = document.getElementById('propSlot');
+    const id = state[mode].prop;
+    if(id){
+      const it = findItem(id);
+      el.classList.add('filled');
+      el.innerHTML = `<div class="ps-box">${icon(it.icon)}</div><div class="ps-txt">道具 · ${it.name}<small>点一下取出</small></div>`;
+    } else {
+      el.classList.remove('filled');
+      el.innerHTML = `<div class="ps-box"><span class="plus">+</span></div><div class="ps-txt">道具（可选）<small>串珠、香盒、纸、信封都可以</small></div>`;
+    }
+    el.onclick = ()=>{ if(state[mode].prop){ state[mode].prop = null; renderAll(); } };
+  }
+  function renderAll(){ renderShelves(); renderSlots(); renderProp(); renderNotes(); }
+
+  /* ---------------- interactions ---------------- */
+  function toggleItem(id, cardEl){
+    const item = findItem(id);
+    if(item.kind === 'prop'){
+      if(state[mode].prop === id){ state[mode].prop = null; renderAll(); return; }
+      flyTo(cardEl, 'prop', ()=>{ state[mode].prop = id; renderAll(); say(`加上「${item.name}」，会变成另一件带着香的东西哦～`); });
+      return;
+    }
+    const s = state[mode].slots, r = state[mode].ratio;
+    const idx = s.indexOf(id);
+    if(idx >= 0){ s[idx] = null; r[idx] = 0; renderAll(); return; }
+    const empty = s.indexOf(null);
+    if(empty < 0){ say(`${DATA[mode].vesselName}里已经放满三种啦，先取出一种吧`); shake(cardEl); return; }
+    flyTo(cardEl, empty, ()=>{
+      s[empty] = id;
+      const used = r[0] + r[1] + r[2];
+      if(used < 100) r[empty] = 100 - used;
+      else {
+        // ratios already full: share evenly so the new material is not stuck at 0%
+        const filled = [0,1,2].filter(k=>s[k]);
+        const base = Math.floor(100 / filled.length);
+        filled.forEach(k=>r[k] = base);
+        r[filled[filled.length-1]] += 100 - base * filled.length;
+      }
+      renderAll();
+    });
+  }
+  function flyTo(fromEl, slotIdx, done){
+    const it = findItem(fromEl.dataset.id);
+    const stageRect = stage.getBoundingClientRect();
+    const a = fromEl.getBoundingClientRect();
+    const slotEl = slotIdx === 'prop' ? document.querySelector('#propSlot .ps-box') : document.querySelectorAll('#slots .slot')[slotIdx];
+    const b = slotEl.getBoundingClientRect();
+    const scale = stageRect.width / stage.offsetWidth;
+    const f = document.createElement('div');
+    f.className = 'fly'; f.innerHTML = icon(it.icon);
+    f.style.left = ((a.left - stageRect.left)/scale + a.width/scale/2 - 22) + 'px';
+    f.style.top  = ((a.top - stageRect.top)/scale + 8) + 'px';
+    stage.appendChild(f);
+    const dx = ((b.left - a.left)/scale + b.width/scale/2 - a.width/scale/2);
+    const dy = ((b.top - a.top)/scale + b.height/scale/2 - 8 - 22);
+    requestAnimationFrame(()=>{ f.style.transform = `translate(${dx}px, ${dy}px) scale(.8)`; });
+    setTimeout(()=>{ f.remove(); done(); }, 540);
+  }
+  function shake(el){
+    el.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:300});
+  }
+
+  let sayTimer;
+  function say(text, low){
+    const b = document.getElementById('bubble');
+    b.textContent = text; b.classList.toggle('low', !!low); b.classList.add('show');
+    clearTimeout(sayTimer); sayTimer = setTimeout(()=>b.classList.remove('show'), 2400);
+  }
+
+  /* ---------------- mode switch ---------------- */
+  function setMode(m){
+    mode = m; stage.dataset.mode = m;
+    document.querySelectorAll('.mode button').forEach(b=>b.classList.toggle('on', b.dataset.m===m));
+    renderAll();
+  }
+  document.querySelectorAll('.mode button').forEach(b=>b.addEventListener('click', ()=>{
+    if(b.dataset.m !== mode){ setMode(b.dataset.m); say(b.dataset.m==='east' ? '换成国风香炉啦～' : '换成欧风调香碗啦～'); }
+  }));
+
+  document.getElementById('clearBtn').addEventListener('click', ()=>{
+    state[mode].slots = [null,null,null]; state[mode].ratio = [0,0,0]; state[mode].prop = null; renderAll();
+  });
+
+  /* ---------------- simple result (demo) ---------------- */
+  const RESULTS = {
+    east: [
+      {name:'紫藤月', tag:'国风 · 线香', desc:'清雅的紫藤裹着沉香的温润，像她在山间回眸的那一眼。'},
+      {name:'山间晨露', tag:'国风 · 线香', desc:'带着草本与晨露的凉意，清冷，却藏着一点温柔。'},
+      {name:'未成型的香', tag:'意外结果', desc:'香气还在犹犹豫豫……再多放一味试试？'},
+    ],
+    west: [
+      {name:'月下玫瑰', tag:'欧风 · 香水', desc:'玫瑰的柔软与柑橘的明亮，是写给她的生日祝福。'},
+      {name:'薰衣草信笺', tag:'欧风 · 香薰', desc:'安静的薰衣草，像一封没有寄出的信。'},
+      {name:'调配失败', tag:'意外结果', desc:'哎呀，香气跑掉啦～换个配比再来一次吧！'},
+    ]
+  };
+  document.getElementById('goBtn').addEventListener('click', ()=>{
+    const slots = state[mode].slots;
+    const n = slots.filter(Boolean).length;
+    const list = RESULTS[mode];
+    let res;
+    if(n === 0){ say('先从左边挑两味香材放进去吧～'); return; }
+    if(n < 2) res = list[2];
+    else {
+      // only filled notes count toward balance; two or three materials can both make a perfume
+      const filled = state[mode].ratio.filter((v,i)=>slots[i]);
+      const spread = Math.max(...filled) - Math.min(...filled);
+      res = spread > 55 ? list[2] : (filled[0] >= filled[filled.length-1] ? list[0] : list[1]);
+      const propId = state[mode].prop;
+      if(propId && res !== list[2]){
+        const pit = findItem(propId);
+        res = Object.assign({}, res, {
+          name: res.name + ' · ' + pit.name,
+          tag: res.tag + ' · 加道具',
+          desc: res.desc + ` 加上「${pit.name}」之后，香气多了一层不一样的味道。`
+        });
+      }
+    }
+    const first = state[mode].slots.find(Boolean);
+    document.getElementById('resPic').innerHTML = mode==='east'
+      ? document.querySelector('.v-east').innerHTML
+      : document.querySelector('.v-west').innerHTML;
+    document.getElementById('resTag').textContent = res.tag;
+    document.getElementById('resName').textContent = res.name;
+    document.getElementById('resDesc').textContent = res.desc;
+    document.getElementById('mask').classList.add('show');
+    say(n<2 ? '好像还差一点……' : '嗯……闻起来不错呢。');
+  });
+  document.getElementById('keepBtn').addEventListener('click', ()=>document.getElementById('mask').classList.remove('show'));
+  document.getElementById('againBtn').addEventListener('click', ()=>{
+    document.getElementById('mask').classList.remove('show');
+    state[mode].slots = [null,null,null]; state[mode].ratio = [0,0,0]; state[mode].prop = null; renderAll();
+  });
+  document.getElementById('mask').addEventListener('click', e=>{ if(e.target.id==='mask') e.currentTarget.classList.remove('show'); });
+
+  /* ---------------- Live2D-ish eye follow ---------------- */
+  const pupilL = document.getElementById('pupilL'), pupilR = document.getElementById('pupilR');
+  const head = document.getElementById('head'), body = document.getElementById('body');
+  const svg = document.getElementById('charSvg');
+  const target = {x:0, y:0}, cur = {x:0, y:0};
+
+  function pointerToNorm(clientX, clientY){
+    // eye center in screen coords
+    const pt = svg.createSVGPoint(); pt.x = 150; pt.y = 140;
+    const m = svg.getScreenCTM(); const c = pt.matrixTransform(m);
+    const dx = clientX - c.x, dy = clientY - c.y;
+    const dist = Math.hypot(dx, dy);
+    const maxDist = Math.max(window.innerWidth, window.innerHeight) * 0.28;
+    const k = Math.min(1, dist / maxDist);
+    const ang = Math.atan2(dy, dx);
+    target.x = Math.cos(ang) * k;
+    target.y = Math.sin(ang) * k;
+  }
+  window.addEventListener('mousemove', e=>pointerToNorm(e.clientX, e.clientY));
+  window.addEventListener('touchstart', e=>{ const t=e.touches[0]; if(t) pointerToNorm(t.clientX,t.clientY); }, {passive:true});
+  window.addEventListener('touchmove', e=>{ const t=e.touches[0]; if(t) pointerToNorm(t.clientX,t.clientY); }, {passive:true});
+
+  function loop(){
+    cur.x += (target.x - cur.x) * 0.12;
+    cur.y += (target.y - cur.y) * 0.12;
+    const px = cur.x * 6, py = cur.y * 5;
+    pupilL.setAttribute('transform', `translate(${px} ${py})`);
+    pupilR.setAttribute('transform', `translate(${px} ${py})`);
+    head.setAttribute('transform', `rotate(${cur.x * 4.5} 150 196) translate(${cur.x * 4} ${cur.y * 2.5})`);
+    body.setAttribute('transform', `rotate(${cur.x * 1.1} 150 320) translate(${cur.x * 1.2} 0)`);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /* blink */
+  const lids = [document.getElementById('lidL'), document.getElementById('lidR')];
+  const closed = [document.getElementById('closedL'), document.getElementById('closedR')];
+  function blink(){
+    lids.forEach(l=>l.animate([{transform:'translateY(0)'},{transform:'translateY(48px)', offset:.45},{transform:'translateY(48px)', offset:.55},{transform:'translateY(0)'}],{duration:260, easing:'ease-in-out'}));
+    closed.forEach(c=>c.animate([{opacity:0},{opacity:1, offset:.45},{opacity:1, offset:.55},{opacity:0}],{duration:260}));
+    setTimeout(blink, 2600 + Math.random()*3200);
+  }
+  setTimeout(blink, 2200);
+
+  /* demo: pre-fill some slots for screenshots via ?demo=1 */
+  if(params.get('demo') === '1'){
+    state.east.slots = ['e1','e2',null]; state.east.ratio = [55,45,0];
+    state.west.slots = ['w1','w2','w3']; state.west.ratio = [30,30,40];
+  }
+  setMode(mode);
+})();
+</script>
+</body>
+</html>
