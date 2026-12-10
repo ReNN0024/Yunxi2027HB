@@ -205,8 +205,15 @@
   .card.in-prop{border-color:#e2c893;box-shadow:0 0 0 3px rgba(226,200,147,.35),0 5px 12px rgba(140,110,190,.14)}
   .note.disabled{opacity:.45}
   .note.disabled input{pointer-events:none}
-  .slot .x{display:none;position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#c3adeb;color:#fff;font-size:11px;line-height:14px;text-align:center;font-weight:800}
-  .slot.filled:hover .x{display:block}
+  .slot-col{display:flex;flex-direction:column;align-items:center;gap:3px}
+  .slot-lab{font-size:10px;font-weight:800;line-height:1;color:#7b64b3;background:rgba(255,255,255,.9);
+    border:1px solid #e3d6f6;border-radius:999px;padding:2px 6px;white-space:nowrap;pointer-events:none}
+  .slot-col.target .slot-lab{background:#a98be0;border-color:#a98be0;color:#fff}
+  .slot.target{border-style:solid;border-color:#a98be0;background:#fff;box-shadow:0 0 0 4px rgba(169,139,224,.28)}
+  /* remove badge: always visible (phones have no hover) */
+  .slot .x{display:none;position:absolute;top:-7px;right:-7px;width:19px;height:19px;border-radius:50%;background:#9d84d6;color:#fff;
+    font-size:12px;line-height:17px;text-align:center;font-weight:800;border:1.5px solid #fff;box-shadow:0 2px 5px rgba(110,80,170,.3)}
+  .slot.filled .x{display:block}
   .smoke{animation:smoke 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom center}
   .smoke.m2{animation-delay:1.2s}
   @keyframes smoke{0%{opacity:0;transform:translateY(6px) scaleX(.8)}30%{opacity:.8}100%{opacity:0;transform:translateY(-26px) scaleX(1.2)}}
@@ -221,7 +228,7 @@
   .panel-hd .h{font-size:17px;color:#6e57a6;letter-spacing:1px}
   .clear{border:0;background:var(--chip);color:#8a74bd;font:inherit;font-size:12px;font-weight:800;border-radius:999px;padding:4px 11px;cursor:pointer}
   .notes{display:flex;flex-direction:column;gap:7px;margin-top:9px}
-  .note{display:flex;align-items:center;gap:5px;height:36px}
+  .note{display:flex;align-items:center;gap:5px;height:38px}
   .note .lab{width:36px;height:26px;border-radius:9px;background:var(--chip);color:#7d67b0;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
   .note .nm{width:52px;flex:none;font-size:12.5px;font-weight:700;color:#8f7cbd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .note .nm.filled{color:#6e57a6;font-weight:800}
@@ -233,10 +240,12 @@
   .note .sw input[type=range]{width:100%}
   .note .cap{position:absolute;top:1px;bottom:1px;width:0;border-left:2px dashed #8f74c9;opacity:0;pointer-events:none;transition:opacity .2s}
   .note .sw.limited .cap{opacity:.95}
-  .step{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid #d9caf3;background:#fff;color:#8a74bd;
-    font:inherit;font-size:15px;font-weight:800;line-height:1;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .step{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid #d9caf3;background:#fff;color:#8a74bd;
+    font:inherit;font-size:19px;font-weight:800;line-height:1;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    position:relative;touch-action:manipulation}
+  .step::after{content:"";position:absolute;inset:-5px;border-radius:50%}
   .step:active{transform:scale(.92)}
-  .pct-box{flex:none;width:54px;height:28px;border-radius:9px;border:1.5px solid #d4c3f0;background:#fff;
+  .pct-box{flex:none;width:58px;height:32px;border-radius:9px;border:1.5px solid #d4c3f0;background:#fff;
     display:flex;align-items:center;justify-content:center;gap:0;padding:0 4px 0 2px}
   .pct-box:focus-within{border-color:#a98be0;box-shadow:0 0 0 3px rgba(169,139,224,.22)}
   .pct-in{width:30px;border:0;outline:none;background:transparent;text-align:right;font:inherit;font-size:13px;font-weight:800;color:#6e57a6;padding:0;user-select:text;-webkit-user-select:text}
@@ -262,7 +271,7 @@
   .mask{position:absolute;inset:0;z-index:30;background:rgba(120,95,170,.28);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;
     opacity:0;pointer-events:none;transition:.3s}
   .mask.show{opacity:1;pointer-events:auto}
-  .result{width:290px;background:#fff;border-radius:30px;padding:22px 20px 20px;text-align:center;transform:scale(.85);transition:.35s cubic-bezier(.5,1.6,.5,1);
+  .result{width:312px;background:#fff;border-radius:30px;padding:22px 20px 20px;text-align:center;transform:scale(.85);transition:.35s cubic-bezier(.5,1.6,.5,1);
     box-shadow:0 20px 50px rgba(90,60,140,.3);border:3px solid #efe6fb}
   .mask.show .result{transform:scale(1)}
   .result .pic{width:120px;height:120px;margin:0 auto}
@@ -270,10 +279,23 @@
   .result .tag{display:inline-block;background:var(--chip);color:#8a74bd;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 10px;margin-top:6px}
   .result h3{margin:8px 0 4px;font-size:26px;color:#6e57a6;letter-spacing:3px;font-weight:400}
   .result p{margin:0;font-size:13px;color:#8f7cbd;line-height:1.6;font-weight:600}
-  .result .btns{display:flex;gap:10px;margin-top:16px}
-  .result .btns button{flex:1;height:42px;border-radius:999px;border:0;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+  .recipe{margin-top:12px;background:#f7f2fd;border:1.5px solid #ece2fa;border-radius:16px;padding:8px 12px;text-align:left}
+  .recipe .rc-hd{font-size:11px;font-weight:800;color:#9a86c8;margin-bottom:4px;letter-spacing:1px}
+  .recipe .rc-row{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#7a64ad;padding:3px 0}
+  .recipe .rc-row .rc-lab{flex:none;width:34px;font-size:11px;font-weight:800;color:#8a74bd;background:#fff;border-radius:7px;text-align:center;padding:2px 0}
+  .recipe .rc-row .rc-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .recipe .rc-row .rc-pct{flex:none;font-weight:800;color:#6e57a6}
+  .recipe .rc-row.empty .rc-nm,.recipe .rc-row.empty .rc-pct{color:#b9a8da;font-weight:600}
+  .recipe .rc-row.prop .rc-lab{color:#9a7a3e;background:#fff8ea}
+  .recipe .rc-total{border-top:1px dashed #e1d4f5;margin-top:4px;padding-top:5px;font-size:11.5px;font-weight:800;color:#9a86c8;text-align:right}
+  .result .btns{display:flex;gap:8px;margin-top:14px}
+  .result .btns button{flex:1;height:42px;border-radius:999px;border:0;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap;padding:0 4px;letter-spacing:0}
+
   .result .again{background:var(--chip);color:#7d67b0}
   .result .keep{background:linear-gradient(135deg,#c6acf1,#a384dd);color:#fff}
+  .result .share{background:#fff;color:#7d67b0;border:1.5px solid #d9caf3!important}
+  .result .keep.saved{background:#e8f4ea;color:#5f9269}
+  .result .btns button:disabled{cursor:default}
 </style>
 </head>
 <body>
@@ -545,9 +567,11 @@
       <span class="tag" id="resTag"></span>
       <h3 class="serif" id="resName"></h3>
       <p id="resDesc"></p>
+      <div class="recipe" id="resRecipe"></div>
       <div class="btns">
         <button class="again" id="againBtn">再调一次</button>
-        <button class="keep" id="keepBtn">收下</button>
+        <button class="keep" id="keepBtn">收入记录册</button>
+        <button class="share" id="shareBtn">分享</button>
       </div>
     </div>
   </div>
@@ -827,8 +851,8 @@
   };
   const MAX = 3;
   const state = {
-    east: {slots:[null,null,null], ratio:[0,0,0], prop:null},
-    west: {slots:[null,null,null], ratio:[0,0,0], prop:null},
+    east: {slots:[null,null,null], ratio:[0,0,0], prop:null, target:null},
+    west: {slots:[null,null,null], ratio:[0,0,0], prop:null, target:null},
   };
   const params = new URLSearchParams(location.search);
   let mode = params.get('mode') === 'west' ? 'west' : 'east';
@@ -896,16 +920,28 @@
   /* ---------------- slots & notes ---------------- */
   function renderSlots(){
     const s = state[mode].slots;
+    const labels = DATA[mode].notes;
+    const tgt = state[mode].target;
     document.getElementById('slots').innerHTML = s.map((id,i)=>{
-      if(!id) return `<div class="slot" data-i="${i}"><span class="plus">+</span></div>`;
+      const col = `<div class="slot-lab">${labels[i]}</div>`;
+      if(!id) return `<div class="slot-col${tgt===i?' target':''}" data-i="${i}"><div class="slot" data-i="${i}"><span class="plus">+</span></div>${col}</div>`;
       const it = findItem(id);
-      return `<div class="slot filled" data-i="${i}" title="点一下取出">${icon(it.icon)}<span class="x">×</span></div>`;
+      return `<div class="slot-col" data-i="${i}"><div class="slot filled" data-i="${i}" title="点一下取出">${icon(it.icon)}<span class="x">×</span></div>${col}</div>`;
     }).join('');
-    document.querySelectorAll('.slot.filled').forEach(el=>{
+    document.querySelectorAll('#slots .slot-col').forEach(el=>{
       el.addEventListener('click', ()=>{
-        state[mode].slots[+el.dataset.i] = null;
-        state[mode].ratio[+el.dataset.i] = 0;
+        const i = +el.dataset.i;
+        if(state[mode].slots[i]){
+          state[mode].slots[i] = null;
+          state[mode].ratio[i] = 0;
+          renderAll();
+          say(`已取出${labels[i]}的香材`);
+          return;
+        }
+        // empty slot: choose it as the place for the next material
+        state[mode].target = state[mode].target === i ? null : i;
         renderAll();
+        if(state[mode].target === i) say(`下一味香材会放进${labels[i]}～`);
       });
     });
   }
@@ -1041,8 +1077,11 @@
     const s = state[mode].slots, r = state[mode].ratio;
     const idx = s.indexOf(id);
     if(idx >= 0){ s[idx] = null; r[idx] = 0; renderAll(); return; }
-    const empty = s.indexOf(null);
+    let empty = s.indexOf(null);
     if(empty < 0){ say(`${DATA[mode].vesselName}里已经放满三种啦，先取出一种吧`); shake(cardEl); return; }
+    const tgt = state[mode].target;
+    if(tgt !== null && tgt !== undefined && !s[tgt]) empty = tgt;
+    state[mode].target = null;
     flyTo(cardEl, empty, ()=>{
       s[empty] = id;
       const used = r[0] + r[1] + r[2];
@@ -1096,7 +1135,7 @@
   }));
 
   document.getElementById('clearBtn').addEventListener('click', ()=>{
-    state[mode].slots = [null,null,null]; state[mode].ratio = [0,0,0]; state[mode].prop = null; renderAll();
+    state[mode].slots = [null,null,null]; state[mode].ratio = [0,0,0]; state[mode].prop = null; state[mode].target = null; renderAll();
   });
 
   /* ---------------- simple result (demo) ---------------- */
@@ -1112,6 +1151,42 @@
       {name:'调配失败', tag:'意外结果', desc:'哎呀，香气跑掉啦～换个配比再来一次吧！'},
     ]
   };
+  /* current result, kept so 收入记录册 / 分享 use exactly what is shown */
+  let currentBlend = null;
+  const LOG_KEY = 'yunxi-blend-log-v1';
+  function loadLog(){
+    try{ const v = JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); return Array.isArray(v) ? v : []; }
+    catch(e){ return []; }
+  }
+  function saveLog(list){
+    try{ localStorage.setItem(LOG_KEY, JSON.stringify(list)); return true; }
+    catch(e){ return false; }
+  }
+  function buildBlend(res){
+    const labels = DATA[mode].notes;
+    const slots = state[mode].slots, r = state[mode].ratio;
+    const notes = [0,1,2].map(i=>({label:labels[i], name: slots[i] ? findItem(slots[i]).name : null, pct: slots[i] ? r[i] : 0}));
+    const prop = state[mode].prop ? findItem(state[mode].prop).name : null;
+    return {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+      time: new Date().toISOString(),
+      mode, modeName: mode==='east' ? '国风' : '欧风',
+      notes, prop,
+      total: notes.reduce((a,n)=>a + (n.name ? n.pct : 0), 0),
+      result: res.name, tag: res.tag, desc: res.desc
+    };
+  }
+  function renderRecipe(b){
+    const rows = b.notes.map(n=>`<div class="rc-row${n.name?'':' empty'}"><span class="rc-lab">${n.label}</span><span class="rc-nm">${n.name || '未放入'}</span><span class="rc-pct">${n.name ? n.pct + '%' : '—'}</span></div>`);
+    rows.push(`<div class="rc-row prop${b.prop?'':' empty'}"><span class="rc-lab">道具</span><span class="rc-nm">${b.prop || '未使用'}</span><span class="rc-pct"></span></div>`);
+    document.getElementById('resRecipe').innerHTML = `<div class="rc-hd">本次配方</div>${rows.join('')}<div class="rc-total">合计 ${b.total}%</div>`;
+  }
+  function blendText(b){
+    const parts = b.notes.filter(n=>n.name).map(n=>`${n.label} ${n.name} ${n.pct}%`);
+    if(b.prop) parts.push(`道具 ${b.prop}`);
+    return `我在「云曦 · 生辰调香」调出了「${b.result}」（${b.modeName}）\n配方：${parts.join('，')}`;
+  }
+
   document.getElementById('goBtn').addEventListener('click', ()=>{
     const slots = state[mode].slots;
     const n = slots.filter(Boolean).length;
@@ -1134,20 +1209,51 @@
         });
       }
     }
-    const first = state[mode].slots.find(Boolean);
     document.getElementById('resPic').innerHTML = mode==='east'
       ? document.querySelector('.v-east').innerHTML
       : document.querySelector('.v-west').innerHTML;
     document.getElementById('resTag').textContent = res.tag;
     document.getElementById('resName').textContent = res.name;
     document.getElementById('resDesc').textContent = res.desc;
+    currentBlend = buildBlend(res);
+    currentBlend.saved = false;
+    renderRecipe(currentBlend);
+    const keep = document.getElementById('keepBtn');
+    keep.textContent = '收入记录册'; keep.classList.remove('saved'); keep.disabled = false;
     document.getElementById('mask').classList.add('show');
     say(n<2 ? '好像还差一点……' : '嗯……闻起来不错呢。');
   });
-  document.getElementById('keepBtn').addEventListener('click', ()=>document.getElementById('mask').classList.remove('show'));
+  document.getElementById('keepBtn').addEventListener('click', ()=>{
+    if(!currentBlend || currentBlend.saved) return;
+    const log = loadLog();
+    const entry = Object.assign({}, currentBlend); delete entry.saved;
+    log.unshift(entry);
+    const keep = document.getElementById('keepBtn');
+    if(saveLog(log)){
+      currentBlend.saved = true;
+      keep.textContent = '已收入 ✓'; keep.classList.add('saved'); keep.disabled = true;
+      say(`已收入记录册，现在共 ${log.length} 条`);
+    }else{
+      say('这台设备暂时不能保存记录');
+    }
+  });
+  document.getElementById('shareBtn').addEventListener('click', async ()=>{
+    if(!currentBlend) return;
+    const text = blendText(currentBlend);
+    if(navigator.share){
+      try{ await navigator.share({title:'云曦 · 生辰调香', text}); return; }
+      catch(e){ if(e && e.name === 'AbortError') return; }
+    }
+    try{
+      await navigator.clipboard.writeText(text);
+      say('结果已复制，可以发给朋友啦');
+    }catch(e){
+      say('可以截图分享这次的调香结果～');
+    }
+  });
   document.getElementById('againBtn').addEventListener('click', ()=>{
     document.getElementById('mask').classList.remove('show');
-    state[mode].slots = [null,null,null]; state[mode].ratio = [0,0,0]; state[mode].prop = null; renderAll();
+    state[mode].slots = [null,null,null]; state[mode].ratio = [0,0,0]; state[mode].prop = null; state[mode].target = null; renderAll();
   });
   document.getElementById('mask').addEventListener('click', e=>{ if(e.target.id==='mask') e.currentTarget.classList.remove('show'); });
 
